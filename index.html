@@ -12,10 +12,83 @@
 <meta property="og:description" content="배달앱 중개수수료·결제수수료·배달비·광고비와 부가세(일반·간이)를 넣고 주문 1건 정산 입금액과 실수령 이익·마진율, 손익분기·목표 마진 메뉴 가격을 계산하는 무료 계산기입니다.">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="related-tools.css">
 <link rel="stylesheet" href="print-report.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "배달앱 수수료 실수령 마진 계산기",
+      "description": "배달앱 중개수수료·결제수수료·배달비·광고비와 부가세(일반·간이)를 넣고 주문 1건 정산 입금액과 실수령 이익·마진율, 손익분기·목표 마진 메뉴 가격을 계산하는 무료 계산기입니다.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "featureList": [
+        "배달 주문 1건 정산 예상 입금액과 실수령 이익",
+        "일반·간이과세 부가세 반영",
+        "손익분기·목표 마진 메뉴 가격 계산"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "ko-KR",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "기본 수수료율은 실제 배달앱 요율인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 기본값은 계산 방법을 보여 주는 예시이며 특정 배달앱·카드사의 실제 요율이 아닙니다. 본인 정산서의 요율·배달비·광고비로 바꿔 넣으세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "정산 예상 입금액에서 광고비를 빼지 않는 이유는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "광고비는 따로 청구된다고 보고 입금액에서 빼지 않습니다. 대신 월 광고비를 월 주문 수로 나눈 1건 배분액을 실수령 이익 계산에 넣습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간이과세자 부가세는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "결제액 × 업종 부가가치율 × 10%에서 앱 청구액(부가세 포함)의 0.5%와 카드매출세액공제를 빼고, 0보다 작으면 0원으로 봅니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "손익분기 주문 금액은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "수수료·배달비·광고비·재료비·포장비와 부가세를 모두 빼고 남는 실수령 이익이 0원이 되는 주문 금액입니다. 이보다 낮은 금액으로 팔면 주문마다 손해입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 값은 서버로 전송되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 계산은 이 브라우저 안에서만 실행되며 입력값을 서버로 보내지 않습니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -91,6 +164,28 @@
   <!-- 1장 보고서(인쇄·PDF)·보고용 텍스트: print-report.js 가 버튼·미리보기를 채운다. 입력값은 저장·전송하지 않음 -->
   <div class="report-bar" id="report-bar" data-print-report data-scope=".panel" data-results=".result" data-print-btn="btn-print"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 0009 자주 묻는 질문: <head> 의 FAQPage JSON-LD 와 글자가 같아야 함(verify.py·test/seo.test.js 가 대조) -->
+  <section class="faq-section" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">자주 묻는 질문</h2>
+    <details class="faq-item"><summary>기본 수수료율은 실제 배달앱 요율인가요?</summary><p>아니요. 기본값은 계산 방법을 보여 주는 예시이며 특정 배달앱·카드사의 실제 요율이 아닙니다. 본인 정산서의 요율·배달비·광고비로 바꿔 넣으세요.</p></details>
+    <details class="faq-item"><summary>정산 예상 입금액에서 광고비를 빼지 않는 이유는 무엇인가요?</summary><p>광고비는 따로 청구된다고 보고 입금액에서 빼지 않습니다. 대신 월 광고비를 월 주문 수로 나눈 1건 배분액을 실수령 이익 계산에 넣습니다.</p></details>
+    <details class="faq-item"><summary>간이과세자 부가세는 어떻게 계산하나요?</summary><p>결제액 × 업종 부가가치율 × 10%에서 앱 청구액(부가세 포함)의 0.5%와 카드매출세액공제를 빼고, 0보다 작으면 0원으로 봅니다.</p></details>
+    <details class="faq-item"><summary>손익분기 주문 금액은 무엇인가요?</summary><p>수수료·배달비·광고비·재료비·포장비와 부가세를 모두 빼고 남는 실수령 이익이 0원이 되는 주문 금액입니다. 이보다 낮은 금액으로 팔면 주문마다 손해입니다.</p></details>
+    <details class="faq-item"><summary>입력한 값은 서버로 전송되나요?</summary><p>아니요. 계산은 이 브라우저 안에서만 실행되며 입력값을 서버로 보내지 않습니다.</p></details>
+  </section>
+
+  <!-- BEGIN:TECHNOTE (트랙2 허브 technote.js 생성 — 직접 고치지 말 것) -->
+  <section class="technote-guides" id="technote-guides" data-technote-slot="delivery-margin-calc" lang="ko" aria-labelledby="technote-guides-h">
+    <h2 id="technote-guides-h">실무 가이드 더 보기 (테크노트)</h2>
+    <p class="technote-note">계산 전후의 엑셀·문서 정리에 도움이 되는 테크노트(technotehq.com) 글입니다. 누르면 테크노트로 이동합니다.</p>
+    <ul>
+      <li><a href="https://technotehq.com/posts/excel-sheets-notion.html">엑셀 vs 구글시트 vs 노션 — 1인사업자·소상공인 정산·재고 관리 선택 기준</a> <span class="technote-why">배달앱 정산서를 월별로 모아 둘 장부를 고를 때</span></li>
+      <li><a href="https://technotehq.com/posts/google-sheets-query-arrayformula.html">구글시트 QUERY·ARRAYFORMULA — 수식 복사 없이 표를 굴리는 법</a> <span class="technote-why">주문·정산 내역을 앱·기간별로 묶어 볼 때</span></li>
+      <li><a href="https://technotehq.com/posts/nocode-automation-n8n-make.html">노코드 자동화 입문 — n8n·Make로 반복 업무 줄이기, 첫 3개 워크플로</a> <span class="technote-why">매일 반복하는 정산 확인·기록을 자동화할 때</span></li>
+    </ul>
+  </section>
+  <!-- END:TECHNOTE -->
 
   <!-- 관련 도구: 트랙2 허브 위젯(related-tools.js). 배포 전 도구는 링크 없이 '배포 전'으로만 나온다 -->
   <section class="related" id="related-tools" data-related-tools data-current="delivery-margin-calc">

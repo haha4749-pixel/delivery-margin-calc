@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배달앱 수수료 실수령 마진 계산기 | 카드수수료·부가세 반영</title>
+<meta name="description" content="배달앱 중개수수료·결제수수료·배달비·광고비와 부가세(일반·간이)를 넣고 주문 1건 정산 입금액과 실수령 이익·마진율, 손익분기·목표 마진 메뉴 가격을 계산하는 무료 계산기입니다.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="related-tools.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1 id="page-title">배달앱 수수료 실수령 마진 계산기</h1>
+    <p class="subtitle">중개·결제수수료, 배달비, 광고비, 부가세까지 빼고 주문 1건에 실제로 남는 돈</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="example-note" id="example-note">처음 들어 있는 수수료율·배달비·광고비는 계산 방법을 보여 주는 <strong>예시</strong>입니다. 특정 배달앱·카드사의 실제 요율이 아니니 내 정산서·계약서 값으로 바꿔 쓰세요. 숫자 칸에는 <code>25,000원</code>·<code>2만5천</code>·<code>30만</code>처럼 써도 됩니다.</p>
+
+  <!-- 광고 자리: 실제 광고 코드 없음. 승인 후 이 div 안에만 넣는다. -->
+  <div class="ad-slot" id="ad-top" data-ad-placeholder="top" aria-label="광고 영역"><span>광고 영역</span></div>
+
+  <!-- ① 주문 1건 -->
+  <section class="panel" id="panel-order" data-panel="order">
+    <h2>① 주문 1건 (배달 주문 기준)</h2>
+    <form class="grid" id="form-order" autocomplete="off" onsubmit="return false">
+      <label><span>주문 금액(원, 메뉴 합계 · 부가세 포함 가격)</span><input id="pr" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="25,000"></label>
+      <label><span>가게 부담 할인·쿠폰(원/건, 없으면 0)</span><input id="ds" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="2,000"></label>
+      <label><span>재료비(원/건)</span><input id="fd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="8,500"></label>
+      <label><span>포장재·일회용품(원/건)</span><input id="pk" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="700"></label>
+    </form>
+    <div class="row-actions">
+      <button type="button" id="btn-example" class="btn-ghost">예시 값 다시 넣기</button>
+      <button type="button" id="btn-clear" class="btn-ghost">모두 비우기</button>
+    </div>
+  </section>
+
+  <!-- ② 배달앱 수수료·배달비·광고비 -->
+  <section class="panel" id="panel-fee" data-panel="fee">
+    <h2>② 배달앱 수수료·배달비·광고비</h2>
+    <p class="note">요율과 부과 기준은 앱·요금제·계약마다 다릅니다. 정산서의 항목 이름을 보고 같은 칸에 넣으세요.</p>
+    <form class="grid" id="form-fee" autocomplete="off" onsubmit="return false">
+      <label><span>중개수수료율(%, 예시)</span><input id="cm" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="10"></label>
+      <label><span>중개수수료 부과 기준</span>
+        <select id="fb"><option value="net" selected>할인 후 금액(고객 결제액)</option><option value="gross">할인 전 주문 금액</option></select></label>
+      <label><span>결제수수료율(%, 예시 · 고객 결제액 기준)</span><input id="pf" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="3"></label>
+      <label><span>배달비 가게 부담(원/건, 예시)</span><input id="dl" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="3,000"></label>
+      <label><span>월 광고비·정액 이용료(원/월, 예시)</span><input id="ad" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="won" value="300,000"></label>
+      <label><span>월 주문 수(건, 광고비 나누기·월 합계용)</span><input id="od" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" data-num="int" value="600"></label>
+      <label><span>앱 청구액 부가세</span>
+        <select id="fv"><option value="add" selected>10% 별도 청구(수수료 + 부가세)</option><option value="incl">이미 포함·없음</option></select></label>
+    </form>
+  </section>
+
+  <!-- ③ 부가세·목표 마진·매장 비교 -->
+  <section class="panel" id="panel-tax" data-panel="tax">
+    <h2>③ 부가세·목표 마진·매장 카드결제 비교</h2>
+    <form class="grid" id="form-tax" autocomplete="off" onsubmit="return false">
+      <label><span>과세 유형</span>
+        <select id="tx"><option value="general" selected>일반과세(매출 × 10/110, 앱 부가세 공제)</option><option value="simplified">간이과세(업종 부가가치율 적용)</option><option value="none">부가세 미반영(면세 등)</option></select></label>
+      <label id="lab-va"><span>간이과세 업종 부가가치율(%, 예시 · 업종별로 다름)</span><input id="va" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="15"></label>
+      <label><span>카드매출세액공제율(%, 선택 · 대상·한도 확인 후)</span><input id="cc" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="0"></label>
+      <label><span>매장 카드수수료율(%, 예시 · 비교용)</span><input id="sc" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-num="dec" value="1.5"></label>
+      <label><span>목표 실수령 마진율(%, 고객 결제액 기준)</span><input id="tg" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-num="dec" value="20"></label>
+      <label><span>메뉴 가격 올림 단위</span>
+        <select id="rnd"><option value="0">올림 없음</option><option value="10">10원</option><option value="100" selected>100원</option><option value="500">500원</option><option value="1000">1,000원</option></select></label>
+    </form>
+    <div class="result" id="out-main" aria-live="polite"></div>
+    <div class="copy-card" id="cc-main">
+      <p class="copy-line" id="line-main" aria-live="polite"></p>
+      <button type="button" class="btn-copy-line" id="copy-main" data-copy-line="main">한 줄 복사</button>
+    </div>
+    <p class="note">실수령 이익 = 고객 결제액 − 앱 청구액(중개·결제수수료, 배달비, 광고비 배분, 부가세 별도분) − 재료비 − 포장재비 − 부가세 납부 예상. 마진율은 고객 결제액(부가세 포함) 기준입니다. 인건비·임대료·소득세는 넣지 않았습니다.</p>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="btn-copy" class="btn-primary">결과 전체 복사</button>
+    <button type="button" id="btn-print" class="btn-ghost">인쇄</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 관련 도구: 트랙2 허브 위젯(related-tools.js). 배포 전 도구는 링크 없이 '배포 전'으로만 나온다 -->
+  <section class="related" id="related-tools" data-related-tools data-current="delivery-margin-calc">
+    <h2>관련 도구</h2>
+    <ul></ul>
+  </section>
+
+  <div class="ad-slot" id="ad-bottom" data-ad-placeholder="bottom" aria-label="광고 영역"><span>광고 영역</span></div>
+
+  <section class="disclaimer" id="disclaimer">
+    <h2>면책 안내</h2>
+    <p>이 계산기는 입력한 값으로만 계산하는 참고용 도구입니다. 화면의 수수료율·배달비·광고비 기본값은 예시이며 특정 배달앱·카드사의 실제 요율이 아닙니다. 실제 정산은 앱·요금제·프로모션·계약에 따라 다르고, 부가세 공제·간이과세 부가가치율·카드매출세액공제 대상과 한도는 사업자마다 다르므로 정산서와 세무 담당자에게 확인하세요. 계산 결과로 이익을 보장하지 않습니다.</p>
+    <p class="note">입력값은 이 브라우저 안에서만 계산되며 서버로 전송되지 않습니다. 재료·포장재 매입 부가세 공제와 인건비·임대료·소득세는 반영하지 않습니다.</p>
+  </section>
+</main>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+<script src="related-tools.js" defer></script>
+</body>
+</html>

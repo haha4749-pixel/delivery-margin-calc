@@ -249,7 +249,11 @@
   }
   function pctShort(x) { return formatPct(x, x % 1 ? 1 : 0); }
 
-  /** 결과 한 줄 요약(메신저·메모 붙여넣기용). */
+  /**
+   * 결과 한 줄 요약(메신저·메모 붙여넣기용).
+   * 0007: 끝에 '조건:'(중개·결제 수수료율과 기준, 수수료 부가세, 가게 부담 할인·배달비, 건당 광고비)을 붙인다 —
+   *       받는 사람(동업자·세무사)이 어떤 가정으로 나온 이익인지 되묻지 않고, 앱별·월별로 비교할 수 있게.
+   */
   function oneLine(res) {
     if (!res) return '';
     var o = res.order, q = res.input;
@@ -258,7 +262,19 @@
     if (res.breakEven) s += ' · 손익분기 주문 금액 ' + formatWon(res.breakEven.price);
     if (res.target && q.targetPct > 0) s += ' · 목표 마진 ' + pctShort(q.targetPct) + ' 주문 금액 ' + formatWon(res.target.price);
     s += ' · 같은 결제를 매장 카드로 받으면 이익 ' + formatWon(res.shop.profit);
-    return s;
+    return s + conditionTail(res);
+  }
+
+  /** 0007: 한 줄 요약 꼬리 — 계산에 쓴 조건. 0원·0% 인 항목은 뺀다(중개·결제 수수료율은 0% 도 적는다). */
+  function conditionTail(res) {
+    if (!res || !res.input || !res.order) return '';
+    var q = res.input, o = res.order;
+    var c = ['중개 ' + pctShort(q.commissionPct) + '(' + (q.feeBase === 'gross' ? '할인 전' : '할인 후') + ' 금액 기준)', '결제 ' + pctShort(q.paymentPct)];
+    if (q.feeVat) c.push('수수료 부가세 10% 별도');
+    if (q.discount > 0) c.push('가게 부담 할인 ' + formatWon(q.discount));
+    if (q.delivery > 0) c.push('가게 부담 배달비 ' + formatWon(q.delivery));
+    if (o.adPer > 0) c.push('광고 건당 ' + formatWon(o.adPer) + '(월 ' + formatWon(q.adMonthly) + ' ÷ ' + q.ordersMonthly.toLocaleString('ko-KR') + '건)');
+    return ' · 조건: ' + c.join('·');
   }
 
   return {
@@ -276,6 +292,7 @@
     calc: calc,
     formatWon: formatWon,
     formatPct: formatPct,
-    oneLine: oneLine
+    oneLine: oneLine,
+    conditionTail: conditionTail
   };
 });

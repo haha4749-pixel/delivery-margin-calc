@@ -100,12 +100,13 @@ test('관련 도구: 허브 위젯 칸(5호) + 위젯 데이터에 4·5호 포�
   assert.match(html, /<script src="related-tools\.js" defer><\/script>/);
   const W = require('../related-tools.js');
   const me = W.DATA.tools.find(t => t.id === 'delivery-margin-calc');
-  assert.ok(me && me.no === 5 && me.status === 'predeploy' && me.url === null);
+  assert.ok(me && me.no === 5 && (me.status === 'predeploy' ? me.url === null : me.status === 'live' && /^https:\/\//.test(me.url)));
   const four = W.DATA.tools.find(t => t.id === 'food-cost-calc');
   assert.ok(four && four.no === 4 && four.related.includes('delivery-margin-calc'));
-  const items = W.buildItems('delivery-margin-calc', { lang: 'ko' });
+  const items = W.buildItems('delivery-margin-calc', { lang: 'ko' }).filter(i => !i.hub); // 0006: 허브 주소가 정해지면 끝에 붙는 허브 줄 제외
+  const liveHref = id => { const t = W.DATA.tools.find(x => x.id === id); return t.status === 'live' ? t.url : null; }; // 배포 전이면 null
   assert.deepEqual(items.map(i => i.id), ['food-cost-calc', 'segeumsem', 'import-margin-calc', 'label-quote-tools']);
-  assert.equal(items.find(i => i.id === 'food-cost-calc').href, null); // 배포 전: 링크 없음
+  assert.equal(items.find(i => i.id === 'food-cost-calc').href, liveHref('food-cost-calc')); // 배포 전: 링크 없음
   assert.match(items.find(i => i.id === 'segeumsem').href, /^https:\/\//);
 });
 

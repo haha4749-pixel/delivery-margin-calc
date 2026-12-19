@@ -57,3 +57,12 @@ python run_tests.py
 ```
 
 배포·외부 게시는 이 저장소에서 하지 않습니다(검토 후 별도 진행).
+
+## 공개 준비 (0002, 2026-12-19)
+
+- 화면 하단(`</main>` 바로 뒤)에 **개인정보처리방침 · 면책 안내 · 문의 자리표시** 안내를 붙였습니다. 문의는 실제 연락처 없이 `data-contact-placeholder` 문구만 둡니다(정식 공개 때 교체).
+- `privacy.html`: 개인정보처리방침 초안 0.1 — 수집 없음, 입력값은 브라우저 안에서만 처리, 쿠키·저장소 없음, 광고(AdSense)·통계는 도입 전에 방침을 먼저 개정.
+- SEO: `meta robots`, OG(type·site_name·title·description·locale), `twitter:card`. 공개 주소가 없으므로 canonical·og:url·`sitemap.xml` 은 넣지 않고, `robots.txt` 의 Sitemap 줄도 주석으로만 둡니다.
+- `ads.txt`: AdSense 승인 전이라 주석만(게시자 ID 없음). 광고 코드도 없습니다.
+- 관련 도구 위젯은 트랙2 허브 0005 사본(세금셈 관련 목록에 4호 원가 계산기 포함).
+- 검사: `verify.py` 의 공개 준비 검사 + `test/publish.test.js`. 공개할 때 순서는 허브 `integration/publish-checklist.md`.

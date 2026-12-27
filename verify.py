@@ -24,6 +24,10 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
+# 방문 측정(Cloudflare Web Analytics, 쿠키 없음): 이 스크립트 1개만 외부 스크립트로 허용한다(2026-12-27).
+CF_BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+CF_BEACON_TAG = re.compile(r"<!-- Cloudflare Web Analytics --><script type='module' src='https://static\.cloudflareinsights\.com/beacon\.min\.js' data-cf-beacon='\{\"token\": \"[0-9a-f]{32}\"\}'></script><!-- End Cloudflare Web Analytics -->")
+
 REQUIRED_IDS = [
     # ① 주문 1건
     "panel-order", "pr", "ds", "fd", "pk", "btn-example", "btn-clear",
@@ -111,10 +115,13 @@ def main():
     for s in scripts:
         src = s.get("src")
         check(src is not None, "인라인 script 금지(파일로 분리)")
+        if src == CF_BEACON:
+            continue  # 방문 측정(Cloudflare Web Analytics)만 예외
         check(not is_external(src), f"외부 스크립트: {src}")
         if src:
             check(os.path.isfile(os.path.join(ROOT, src)), f"스크립트 파일 없음: {src}")
-    order = [s.get("src") for s in scripts]
+    check(len(CF_BEACON_TAG.findall(html)) == 1, "방문 측정(Cloudflare Web Analytics) 코드 1개 없음")
+    order = [s.get("src") for s in scripts if s.get("src") != CF_BEACON]
     check(order == ["calc.js", "app.js", "print-report.js", "related-tools.js"], "스크립트 순서(calc.js → app.js → print-report.js → related-tools.js) 잘못됨")
     # 0007 1장 보고서(인쇄·PDF)·보고용 텍스트
     check(len(re.findall(r"data-print-report", html)) == 1 and 'id="report-bar"' in html, "0007: 보고서 칸(#report-bar[data-print-report]) 1개 없음")
@@ -135,6 +142,8 @@ def main():
     for t, a in p.tags:
         for attr in ("href", "src", "action", "data", "poster"):
             if attr in a and t != "a" and not (t == "link" and a.get("rel") == "canonical"):  # canonical 은 주소 표기(공개 주소와 같은지 따로 검사)
+                if t == "script" and a[attr] == CF_BEACON:
+                    continue
                 check(not is_external(a[attr]), f"외부 리소스: <{t} {attr}={a[attr]}>")
         if t in ("iframe", "object", "embed", "img"):
             errors.append(f"허용하지 않는 태그: <{t}>")
@@ -265,7 +274,9 @@ def main():
     check(re.search(r'<html lang="ko">', priv) and all(('<h2 id="pv-%d">%d. ' % (n, n)) in priv for n in range(1, 10)),
           "privacy.html: lang ko·1~9항 없음")
     check("운영자 문의 창구: haha4749@gmail.com · GitHub Issues(https://github.com/haha4749-pixel/track2-hub/issues)" in priv and "Google AdSense" in priv and "쿠키를 쓰지 않고" in priv, "privacy.html: 문의 창구·광고 도입 고지·쿠키 문구 없음")
-    check(re.search(r"<script\b", priv) is None and re.search(r'(src|href)="(https?:)?//', priv) is None and "mailto:" not in priv and "tel:" not in priv, "privacy.html: 스크립트·외부 리소스 금지")
+    priv_no_beacon = CF_BEACON_TAG.sub("", priv)
+    check(re.search(r"<script\b", priv_no_beacon) is None and re.search(r'(src|href)="(https?:)?//', priv_no_beacon) is None and "mailto:" not in priv and "tel:" not in priv, "privacy.html: 스크립트·외부 리소스 금지(방문 측정 코드 1개 예외)")
+    check(len(CF_BEACON_TAG.findall(priv)) == 1 and "Cloudflare Web Analytics" in priv, "privacy.html: 방문 측정(Cloudflare Web Analytics) 고지·코드 없음")
     for name, src in (("index.html", html), ("privacy.html", priv)):
         check(all(e == "haha4749@gmail.com" for e in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", src)), f"{name}: 정한 문의 창구 외 이메일 금지")
         check(re.search(r"\b0\d{1,2}-\d{3,4}-\d{4}\b", src) is None, f"{name}: 전화번호 형식 금지")

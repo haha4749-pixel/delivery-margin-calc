@@ -82,7 +82,10 @@ test('privacy.html: 9개 항목·수집 없음·쿠키 없음·광고 도입 전
   assert.match(privacy, /<p>운영자 문의 창구: haha4749@gmail\.com · GitHub Issues\(https:\/\/github\.com\/haha4749-pixel\/track2-hub\/issues\)/);
   assert.ok(privacy.includes(`<a href="./">← ${NAME}</a>`));
   assert.match(privacy, /<a href="\.\/#disclaimer">면책 안내<\/a>/);
-  assert.ok(!/<script\b/.test(privacy), 'privacy.html 에 스크립트 없음');
-  assert.ok(!/(src|href)="(https?:)?\/\//.test(privacy), 'privacy.html 외부 리소스·링크 없음');
+  const CF_BEACON = /<!-- Cloudflare Web Analytics --><script type='module' src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js' data-cf-beacon='\{"token": "[0-9a-f]{32}"\}'><\/script><!-- End Cloudflare Web Analytics -->/g;
+  const privacyNoBeacon = privacy.replace(CF_BEACON, '');
+  assert.ok(privacy.length - privacyNoBeacon.length > 0, 'privacy.html 에 방문 측정(Cloudflare Web Analytics) 코드 없음');
+  assert.ok(!/<script\b/.test(privacyNoBeacon), 'privacy.html 에 방문 측정 외 스크립트 없음');
+  assert.ok(!/(src|href)="(https?:)?\/\//.test(privacyNoBeacon), 'privacy.html 외부 리소스·링크 없음');
   assert.match(privacy, /<link rel="stylesheet" href="style\.css">/);
 });
